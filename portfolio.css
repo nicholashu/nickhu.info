@@ -25,6 +25,8 @@ ul{margin:0;padding:0;list-style:none}
 .masthead svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.6}
 .intro{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;padding:28px 0 32px}
 .intro h1{font-size:clamp(56px,6vw,80px);letter-spacing:-.04em;line-height:.99}
+.intro-copy{min-width:0}
+.intro-copy p{max-width:52ch;margin-top:18px;font-size:clamp(14px,1.5vw,17px);line-height:1.5}
 .intro-person{display:flex;align-items:center;gap:20px;padding-bottom:4px}
 .intro-person p{font-size:15px;line-height:1.55;font-weight:550;max-width:34ch}
 .intro-person p span{display:inline-block;margin-top:10px}
@@ -395,8 +397,9 @@ footer{display:flex;justify-content:space-between;gap:20px;font-size:13px;font-w
     --section-gap: clamp(24px, 3.5vw, 44px);
   }
   .page-shell { width: min(1240px, calc(100% - var(--page-gutter) - var(--page-gutter))); }
-  .intro { padding: clamp(36px, 4vw, 60px) 0 clamp(36px, 4vw, 56px); }
-  .intro h1 { flex: none; font-size: min(6vw, 80px); }
+  .intro { align-items: center; padding: clamp(36px, 4vw, 60px) 0 clamp(36px, 4vw, 56px); }
+  .intro h1 { font-size: min(6vw, 80px); }
+  .intro-person { flex-shrink: 0; }
   .project-panels, .project-panel, .project-tabs > *, .project-description { min-width: 0; }
   .work-browser { grid-template-columns: 248px minmax(0, 1fr); }
   .project-index { padding: 28px 20px; border-right: 1px solid #d4d9cf; }
