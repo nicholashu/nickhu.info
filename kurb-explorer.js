@@ -6,9 +6,9 @@ const between = (value, from, to) => smooth((value - from) / (to - from));
 const lerp = (from, to, t) => from + (to - from) * t;
 const opacity = (node, value) => { if (node) node.style.opacity = clamp(value).toFixed(3); };
 const views = {
-  product: 'Search second-hand fashion across vendors. Live product capture, November 2026.',
-  collection: 'Listings from different vendors are collected and normalised into one searchable catalogue. Illustrative flow.',
-  similarity: 'Image embeddings connect a query garment to visually similar listings across vendors. Illustrative flow.'
+  product: 'Filter listings by brand, price and seller.',
+  collection: 'How listings from different sellers come together in one catalogue.',
+  similarity: 'How a photo leads to similar garments from different sellers.'
 };
 // Staggered routes keep two or three garments in flight without moving as one batch.
 const deliveries = [
@@ -51,7 +51,7 @@ export function mountKurbExplorer(root, { resize = update => update() } = {}) {
   const mobileNeighbours = root.querySelector('[data-mobile-neighbour-links]');
   const mobileDots = [...root.querySelectorAll('.kurb-mobile-vectors .kurb-neighbour')];
   const mobileMatches = [...root.querySelectorAll('[data-mobile-match]')];
-  let selected = 'product';
+  let selected = root.dataset.kurbView || 'product';
   let frame = 0;
   let elapsed = 0;
   let lastTime = null;
@@ -283,7 +283,7 @@ export function mountKurbExplorer(root, { resize = update => update() } = {}) {
     addEventListener('scroll', reconcile, { passive: true });
     addEventListener('resize', reconcile, { passive: true });
   }
-  select('product');
+  select(selected);
 
   return {
     select,

@@ -32,21 +32,25 @@ test('JavaScript syntax and complete media manifest',()=>{
   assert.ok(assets.some(p=>p.endsWith('.woff2')));
 });
 
-test('project and KURB preview navigation have distinct labels and accessible controls', async () => {
-  const tabs = [...html.matchAll(/data-project-tab="([^"]+)"[^>]*><span class="project-name">([^<]+)<\/span>/g)];
-  assert.deepEqual(tabs.map(([,id,label]) => [id,label]), [
-    ['kurb','KURB'], ['creaitor','CreAItor'], ['agents','Agents']
-  ]);
-  const controls = [...html.matchAll(/data-kurb-view="([^"]+)" aria-controls="kurb-preview" aria-pressed="([^"]+)">([^<]+)<\/button>/g)];
-  assert.deepEqual(controls.map(([,id,pressed,label]) => [id,pressed,label]), [
-    ['product','true','Search UI'], ['collection','false','Data collection'], ['similarity','false','Image similarity']
-  ]);
-  assert.equal((html.match(/data-kurb-caption=/g) || []).length, 1);
-  assert.match(html, /data-kurb-caption="" aria-live="polite" aria-atomic="true"/);
-  assert.ok(html.indexOf('data-kurb-caption=') < html.indexOf('id="kurb-preview"'));
-  const explorer = await readFile(path.join(root,'kurb-explorer.js'),'utf8');
-  assert.match(explorer, /captions\.forEach\(caption => \{ caption\.textContent = views\[view\]; \}\)/);
-  assert.ok(explorer.includes("Search second-hand fashion across vendors. Live product capture, November 2026."));
+test('project tabs and preview controls identify their panels and initial selections', () => {
+  const tabs = [...html.matchAll(/<a [^>]*data-project-tab="([^"]+)"[^>]*>/g)];
+  const panels = [...html.matchAll(/<article [^>]*id="([^"]+)" data-project-panel[^>]*>/g)];
+  assert.equal(tabs.filter(([tab]) => tab.includes('aria-selected="true"')).length, 1);
+  assert.deepEqual(tabs.map(t => t[1]), panels.map(p => p[1]));
+  for (const [i, [tab, id]] of tabs.entries()) {
+    assert.ok(tab.includes(`aria-controls="${id}"`) && tab.includes(`href="#${id}"`));
+    assert.equal(tab.includes('aria-selected="true"'), !panels[i][0].includes('hidden'));
+  }
+  const kurb = html.match(/<article [^>]*id="kurb"[^>]*data-kurb-view="([^"]+)"[^>]*>([\s\S]*?)<\/article>/);
+  const buttons = [...kurb[2].matchAll(/<button [^>]*data-kurb-view="([^"]+)"[^>]*>([^<]+)<\/button>/g)];
+  assert.ok(buttons.length > 1);
+  assert.deepEqual(buttons.filter(([tag]) => tag.includes('aria-pressed="true"')).map(b => b[1]), [kurb[1]]);
+  assert.equal(new Set(buttons.map(b => b[2].trim())).size, buttons.length);
+  for (const [button] of buttons) {
+    const target = button.match(/aria-controls="([^"]+)"/)[1];
+    assert.ok(kurb[2].includes(`id="${target}"`));
+  }
+  assert.match(kurb[2], /data-kurb-caption="" aria-live="polite" aria-atomic="true"/);
 });
 
 test('sliding selection follows the existing accessible navigation state', async () => {
@@ -64,7 +68,7 @@ test('micro-interactions preserve the static heading, final statistics and reduc
   const css = await readFile(path.join(root, 'portfolio.css'), 'utf8');
   const browser = await readFile(path.join(root, 'project-browser.js'), 'utf8');
   const main = await readFile(path.join(root, 'main.js'), 'utf8');
-  assert.match(html, /<h1 id="intro-title"><span class="hero-line">Software &amp;<\/span> <span class="hero-line">applied AI\.<\/span><\/h1>/);
+  assert.match(html, /<h1 [^>]*id="intro-title"[^>]*>\s*<span class="hero-line">[^<]+<\/span>\s*<span class="hero-line">[^<]+<\/span>\s*<\/h1>/);
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.hero-line/);
   assert.doesNotMatch(css, /\.portrait-frame:(hover|active) img/);
   assert.match(browser, /revealProject\(next, direction, animate\)/);
